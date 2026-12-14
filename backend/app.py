@@ -27,12 +27,11 @@ from backend.modules.qr_analyzer import analyze_qr
 from backend.modules.risk_engine import assess_risk
 
 
-app = Flask(
-    __name__,
-   
-    static_folder="../frontend",
-    static_url_path="/frontend"
-)
+# Vercel serves files in /public through its static CDN. Keep Flask's own
+# static route disabled and use this directory only for HTML page responses.
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
+app = Flask(__name__, static_folder=None)
 print("SCAMSHIELD APP FILE:", __file__)
 _secret_key = os.getenv("SECRET_KEY")
 if os.getenv("VERCEL") and not _secret_key:
@@ -86,12 +85,12 @@ def home():
 
     if "user_id" not in session:
         return send_from_directory(
-            app.static_folder + "/pages",
+            str(FRONTEND_DIR / "pages"),
             "login.html"
         )
 
     return send_from_directory(
-        app.static_folder,
+        str(FRONTEND_DIR),
         "index.html"
     )
 
@@ -1114,20 +1113,20 @@ def change_password_api():
 @app.route("/login-page", methods=["GET"])
 def login_page():
     return send_from_directory(
-        app.static_folder + "/pages",
+        str(FRONTEND_DIR / "pages"),
         "login.html"
     )
 @app.route("/admin-login-page", methods=["GET"])
 def admin_login_page():
     return send_from_directory(
-        app.static_folder + "/pages",
+        str(FRONTEND_DIR / "pages"),
         "admin_login.html"
     )
 
 @app.route("/register-page", methods=["GET"])
 def register_page():
     return send_from_directory(
-        app.static_folder + "/pages",
+        str(FRONTEND_DIR / "pages"),
         "register.html"
     )
 
@@ -1135,7 +1134,7 @@ def register_page():
 @app.route("/verify-page", methods=["GET"])
 def verify_page():
     return send_from_directory(
-        app.static_folder + "/pages",
+        str(FRONTEND_DIR / "pages"),
         "verify.html"
     )
 
@@ -1842,7 +1841,7 @@ def admin_dashboard():
         return jsonify({"error": "Unauthorized access"}), 403
 
     return send_from_directory(
-        app.static_folder + "/pages",
+        str(FRONTEND_DIR / "pages"),
         "admin_dashboard.html"
     )
 
@@ -1852,7 +1851,10 @@ def admin_scan_history():
     if "user_id" not in session or session.get("role") != "ADMIN":
         return "Unauthorized Access", 403
 
-    return app.send_static_file("pages/admin_scan_history.html")
+    return send_from_directory(
+        str(FRONTEND_DIR / "pages"),
+        "admin_scan_history.html"
+    )
 
 # ADMIN DASHBOARD DATA API
 @app.route("/admin-dashboard-data", methods=["GET"])

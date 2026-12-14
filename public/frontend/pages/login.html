@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScamShield | Login</title>
+    <link rel="stylesheet" href="/frontend/css/style.css">
+
+    <style>
+        .login-wrapper {
+            min-height: 75vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 38px;
+            border-radius: 18px;
+            border: 1px solid #dceaf7;
+            box-shadow: 0 10px 35px rgba(30, 80, 130, 0.09);
+        }
+
+        .login-card h2 {
+            color: #15558a;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .login-card .subtitle {
+            text-align: center;
+            color: #8293a7;
+            font-size: 13px;
+            margin-bottom: 28px;
+        }
+
+        .login-card label {
+            display: block;
+            color: #405c78;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 17px 0 8px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d7e5f2;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .login-card input:focus {
+            border-color: #398bd0;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #2478b9;
+            border: none;
+            border-radius: 9px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .login-button:hover {
+            background: #15558a;
+        }
+
+        .login-links {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 13px;
+            color: #72869c;
+        }
+
+        .login-links a {
+            color: #2478b9;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        #loginMessage {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="brand-header">
+    <div class="brand-icon">🛡️</div>
+    <div>
+        <h1>SCAMSHIELD</h1>
+        <p>AI-POWERED SCAM & PHISHING DETECTION SYSTEM</p>
+    </div>
+</header>
+
+<div class="login-wrapper">
+
+    <div class="login-card">
+
+        <h2>Welcome Back!</h2>
+
+        <p class="subtitle">
+            Login to your ScamShield account
+        </p>
+
+        <form id="loginForm">
+
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your registered email"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit" class="login-button">
+                Login Securely
+            </button>
+
+        </form>
+
+        <p id="loginMessage"></p>
+
+        <div class="login-links">
+            Don't have an account?
+            <a href="/register-page">Create Account</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("loginMessage");
+
+    const body = {
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+    };
+
+    message.textContent = "Verifying your account...";
+
+    try {
+        const response = await fetch("/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify(body)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            message.style.color = "green";
+            message.textContent = "Login successful! Redirecting...";
+
+            sessionStorage.setItem("username", result.username);
+
+            window.location.href = "/";
+        } else {
+            message.style.color = "red";
+            message.textContent = result.error || "Login failed.";
+        }
+
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent = "Unable to connect to ScamShield server.";
+    }
+
+});
+</script>
+
+</body>
+</html>
