@@ -1,0 +1,627 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScamShield | Dashboard</title>
+    <link rel="stylesheet" href="/frontend/css/style.css">
+</head>
+<body>
+
+    <!-- Permanent ScamShield Title Card -->
+    <header class="brand-header">
+        <div class="brand-icon">🛡️</div>
+        <div>
+            <h1>SCAMSHIELD</h1>
+            <p>AI-POWERED SCAM & PHISHING DETECTION SYSTEM</p>
+        </div>
+    </header>
+
+    <div class="app-layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h3>MAIN MENU</h3>
+
+            <a class="active" href="index.html">🏠 Dashboard</a>
+            <a href="#sms">💬 SMS Analyzer</a>
+            <a href="#url">🔗 URL Analyzer</a>
+            <a href="#email">📧 Email Analyzer</a>
+            <a href="#payment">💳 Payment Analyzer</a>
+            <a href="#call">📞 Call Analyzer</a>
+            <a href="#qr">▦ QR Code Analyzer</a>
+            <a href="#risk">🧠 Risk Assessment</a>
+
+            <h3>ACCOUNT</h3>
+            <a href="#scanHistory">📋 Scan History</a>
+            <a href="#alerts">🔔 Alerts</a>
+            <a href="#profile">👤 My Profile</a>
+            <a href="#" id="logoutBtn">🚪 Logout</a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <div class="welcome">
+                <div>
+                    <h2>Welcome to ScamShield! 👋</h2>
+                    <p>Protect yourself from digital scams and online threats.</p>
+                </div>
+                <div class="user-badge">
+                    <span>👤</span>
+                    <span id="username">Sanjana</span>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <span>🔍</span>
+                    <h3 id="totalScans">0</h3>
+                    <p>Total Scans</p>
+                </div>
+
+                <div class="stat-card">
+                    <span>🟢</span>
+                    <h3 id="safeScans">0</h3>
+                    <p>Safe</p>
+                </div>
+
+                <div class="stat-card">
+                    <span>🟡</span>
+                    <h3 id="suspiciousScans">0</h3>
+                    <p>Suspicious</p>
+                </div>
+
+                <div class="stat-card">
+                    <span>🔴</span>
+                    <h3 id="highRiskScans">0</h3>
+                    <p>High Risk</p>
+                </div>
+            </section>
+
+            <!-- Analysis Modules -->
+            <section class="modules-section">
+                <h2>Security Analysis Modules</h2>
+                <p>Select a module to analyze suspicious content.</p>
+
+                <div class="modules-grid">
+
+                    <a href="#sms" class="module-card">
+                        <span>💬</span>
+                        <h3>SMS Analyzer</h3>
+                        <p>Detect fraudulent messages and SMS scams.</p>
+                    </a>
+
+                    <a href="#url" class="module-card">
+                        <span>🔗</span>
+                        <h3>URL Analyzer</h3>
+                        <p>Identify malicious and phishing websites.</p>
+                    </a>
+
+                    <a href="#email" class="module-card">
+                        <span>📧</span>
+                        <h3>Email Analyzer</h3>
+                        <p>Detect phishing emails and suspicious links.</p>
+                    </a>
+
+                    <a href="#payment" class="module-card">
+                        <span>💳</span>
+                        <h3>Payment Analyzer</h3>
+                        <p>Identify suspicious payment requests.</p>
+                    </a>
+
+                    <a href="#call" class="module-card">
+                        <span>📞</span>
+                        <h3>Call Transcript Analyzer</h3>
+                        <p>Detect impersonation and call-based scams.</p>
+                    </a>
+
+                    <a href="#qr" class="module-card">
+                        <span>▦</span>
+                        <h3>QR Code Analyzer</h3>
+                        <p>Check QR codes for suspicious destinations.</p>
+                    </a>
+
+                    <a href="#risk" class="module-card">
+                        <span>🧠</span>
+                        <h3>AI Risk Assessment</h3>
+                        <p>Evaluate threats and generate risk scores.</p>
+                    </a>
+
+                </div>
+            </section>
+
+
+<!-- SMS ANALYZER -->
+<section class="sms-analyzer-section" id="sms" style="display:none;">
+
+    <div class="sms-heading">
+        <h2>🛡️ SMS Security Analyzer</h2>
+        <p>Analyze suspicious SMS messages and detect potential scams.</p>
+    </div>
+
+    <div class="sms-card">
+
+        <label for="smsContent">Enter SMS Message</label>
+
+        <textarea
+            id="smsContent"
+            rows="7"
+            placeholder="Paste the suspicious SMS message here..."
+        ></textarea>
+
+        <button type="button" id="analyzeSMSBtn">
+            Analyze SMS
+        </button>
+
+        <div id="smsLoading" hidden>
+            Analyzing SMS security...
+        </div>
+
+        <div id="smsError" hidden></div>
+
+        <div id="smsResult" hidden>
+
+            <h3>SMS Analysis Report</h3>
+
+            <div class="sms-score">
+                <span id="smsRiskScore">0</span>/100
+            </div>
+
+            <h3 id="smsClassification"></h3>
+
+            <p><strong>Explanation:</strong></p>
+            <p id="smsExplanation"></p>
+
+            <p><strong>Detected Indicators:</strong></p>
+            <ul id="smsIndicators"></ul>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- URL ANALYZER -->
+<section id="url" class="sms-analyzer-section" style="display:none;">
+    <div class="sms-heading">
+        <h2>🔗 URL Security Analyzer</h2>
+        <p>Check suspicious links and identify potential phishing websites.</p>
+    </div>
+
+    <div class="sms-card">
+        <label for="urlInput">Enter Website URL</label>
+        <input type="text" id="urlInput"
+               placeholder="https://example.com">
+
+        <button type="button" id="analyzeURLBtn">Analyze URL</button>
+
+        <div id="urlLoading" hidden>Analyzing URL...</div>
+        <div id="urlError" hidden></div>
+
+        <div id="urlResult" hidden>
+            <h3>URL Analysis Report</h3>
+            <h2><span id="urlRiskScore">0</span>/100</h2>
+            <h3 id="urlClassification"></h3>
+            <p id="urlExplanation"></p>
+            <ul id="urlIndicators"></ul>
+        </div>
+    </div>
+</section>
+
+<!-- EMAIL ANALYZER -->
+<section id="email" class="sms-analyzer-section" style="display:none;">
+    <div class="sms-heading">
+        <h2>📧 Email Security Analyzer</h2>
+        <p>Detect phishing emails and suspicious links.</p>
+    </div>
+
+    <div class="sms-card">
+        <label for="emailSender">Sender Email</label>
+        <input type="text" id="emailSender"
+               placeholder="sender@example.com">
+
+        <label for="emailSubject">Email Subject</label>
+        <input type="text" id="emailSubject"
+               placeholder="Enter email subject">
+
+        <label for="emailBody">Email Content</label>
+        <textarea id="emailBody" rows="7"
+                  placeholder="Paste email content here..."></textarea>
+
+        <button type="button" id="analyzeEmailBtn">Analyze Email</button>
+
+        <div id="emailLoading" hidden>Analyzing email...</div>
+        <div id="emailError" hidden></div>
+
+        <div id="emailResult" hidden>
+            <h3>Email Analysis Report</h3>
+            <h2><span id="emailRiskScore">0</span>/100</h2>
+            <h3 id="emailClassification"></h3>
+            <p id="emailExplanation"></p>
+            <ul id="emailIndicators"></ul>
+            <p><strong>Links found:</strong></p>
+            <ul id="emailLinks"></ul>
+        </div>
+    </div>
+</section>
+
+<!-- PAYMENT ANALYZER -->
+<section id="payment" class="sms-analyzer-section" style="display:none;">
+    <div class="sms-heading">
+        <h2>💳 Payment Fraud Analyzer</h2>
+        <p>Identify suspicious payment requests and digital payment scams.</p>
+    </div>
+
+    <div class="sms-card">
+        <label for="paymentInput">Enter Payment Message or Details</label>
+        <textarea id="paymentInput" rows="7"
+                  placeholder="Paste suspicious payment message here..."></textarea>
+
+        <button type="button" id="analyzePaymentBtn">Analyze Payment</button>
+
+        <div id="paymentLoading" hidden>Analyzing payment...</div>
+        <div id="paymentError" hidden></div>
+
+        <div id="paymentResult" hidden>
+            <h3>Payment Analysis Report</h3>
+            <h2><span id="paymentRiskScore">0</span>/100</h2>
+            <h3 id="paymentClassification"></h3>
+            <p id="paymentExplanation"></p>
+            <ul id="paymentIndicators"></ul>
+        </div>
+    </div>
+</section>
+
+<!-- CALL TRANSCRIPT ANALYZER -->
+<section id="call" class="sms-analyzer-section" style="display:none;">
+    <div class="sms-heading">
+        <h2>📞 Call Transcript Analyzer</h2>
+        <p>Detect impersonation, threats and phone-based scams.</p>
+    </div>
+
+    <div class="sms-card">
+        <label for="callTranscript">Enter Call Transcript</label>
+        <textarea id="callTranscript" rows="8"
+                  placeholder="Paste call conversation transcript here..."></textarea>
+
+        <button type="button" id="analyzeCallBtn">Analyze Call</button>
+
+        <div id="callLoading" hidden>Analyzing call transcript...</div>
+        <div id="callError" hidden></div>
+
+        <div id="callResult" hidden>
+            <h3>Call Analysis Report</h3>
+            <h2><span id="callRiskScore">0</span>/100</h2>
+            <h3 id="callClassification"></h3>
+            <p id="callExplanation"></p>
+            <ul id="callIndicators"></ul>
+        </div>
+    </div>
+</section>
+
+<!-- QR CODE ANALYZER -->
+<section class="qr-analyzer-section" id="qr" style="display:none;">
+
+    <div class="qr-heading">
+        <h2>🛡️ QR Code Security Analyzer</h2>
+        <p>Upload a QR code image to decode and inspect its contents.</p>
+    </div>
+
+    <div class="qr-upload-card">
+
+        <div class="qr-upload-area" id="qrDropArea">
+
+            <div class="qr-upload-icon">▦</div>
+
+            <h3>Upload Your QR Code</h3>
+
+            <p>Drag and drop your QR image here</p>
+            <p>or</p>
+
+            <label for="qrImageInput" class="qr-upload-button">
+                Choose QR Image
+            </label>
+
+            <input
+                type="file"
+                id="qrImageInput"
+                accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                hidden
+            >
+
+            <small>Supported formats: PNG, JPG, JPEG · Maximum 5 MB</small>
+
+        </div>
+
+        <div id="qrPreviewContainer" hidden>
+
+            <h3>Selected QR Image</h3>
+
+            <img id="qrPreview" alt="Selected QR code preview">
+
+            <p id="qrFileName"></p>
+
+            <button type="button" id="analyzeQRBtn">
+                Analyze QR Code
+            </button>
+
+            <button type="button" id="removeQRBtn" class="qr-remove-button">
+                Remove Image
+            </button>
+
+        </div>
+
+        <div id="qrLoading" hidden>
+            <p>Decoding QR code and checking security...</p>
+        </div>
+
+        <div id="qrError" class="qr-error" hidden></div>
+
+        <div id="qrResult" class="qr-result" hidden>
+
+            <h3>QR Analysis Report</h3>
+
+            <div class="qr-score">
+                <span id="qrRiskScore">0</span>
+                <small>/ 100</small>
+            </div>
+
+            <h3 id="qrClassification"></h3>
+
+            <div class="qr-result-details">
+
+                <p><strong>Content Type:</strong>
+                    <span id="qrContentType"></span>
+                </p>
+
+                <p><strong>Decoded Information:</strong></p>
+
+                <pre id="qrDecodedContent"></pre>
+
+                <p><strong>Extracted Details:</strong></p>
+
+                <pre id="qrDetails"></pre>
+
+                <p><strong>Detected Indicators:</strong></p>
+
+                <ul id="qrIndicators"></ul>
+
+                <p><strong>Explanation:</strong></p>
+
+                <p id="qrExplanation"></p>
+
+            </div>
+
+            <p class="qr-disclaimer">
+                Automated security assessment. A SAFE result does not
+                guarantee that a QR code or payment recipient is trustworthy.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- RISK ASSESSMENT -->
+<section id="risk" class="sms-analyzer-section" style="display:none;">
+
+    <div class="sms-heading">
+        <h2>🧠 AI Risk Assessment</h2>
+        <p>Understand the security risk levels detected by ScamShield.</p>
+    </div>
+
+    <div class="sms-card">
+        <h3>How Risk Assessment Works</h3>
+        <p>
+            ScamShield analyzes suspicious messages, URLs, emails,
+            payment requests, call transcripts and QR codes to identify
+            potential threats.
+        </p>
+
+        <h3>Risk Classification</h3>
+
+        <div>
+            <h3 style="color:green;">🟢 SAFE (1–30)</h3>
+            <p>No significant configured scam indicators detected.</p>
+        </div>
+
+        <div>
+            <h3 style="color:#d99b00;">🟡 SUSPICIOUS (31–70)</h3>
+            <p>Some suspicious patterns or warning indicators detected.</p>
+        </div>
+
+        <div>
+            <h3 style="color:red;">🔴 HIGH RISK (71–100)</h3>
+            <p>Multiple or serious scam indicators detected.</p>
+        </div>
+
+        <p>
+            <strong>Note:</strong> A SAFE result does not guarantee that
+            content is trustworthy. Always verify suspicious requests
+            through official channels.
+        </p>
+    </div>
+
+</section>
+
+
+            <!-- Recent Activity -->
+            <section class="history-section" id="history">
+                <h2>Recent Scan Activity</h2>
+                <p>Your latest security analysis records will appear here.</p>
+
+                <div id="recentScansList" class="recent-scans-list">
+                    <div class="empty-state">
+                        <span>📂</span>
+                        <p>No scans performed yet.</p>
+                        <small>Your scan history will appear here after your first analysis.</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEPARATE SCAN HISTORY PAGE -->
+            <section id="scanHistoryPage" style="display:none;">
+
+                <h2>📋 My Scan History</h2>
+                <p>View, search, filter and manage your previous security scans.</p>
+                <button type="button" id="downloadScanHistoryBtn">
+                    📥 Download My Scan History (Excel)
+                </button>
+                <!-- Search -->
+                <input
+                    type="search"
+                    id="historySearch"
+                    placeholder="Search by scan content or scan ID..."
+                >
+
+                <!-- Module Filter -->
+                <select id="historyModuleFilter">
+                    <option value="ALL">All Modules</option>
+                    <option value="SMS">SMS</option>
+                    <option value="QR_CODE">QR Code</option>
+                    <option value="URL">URL</option>
+                    <option value="EMAIL">Email</option>
+                    <option value="PAYMENT">Payment</option>
+                    <option value="CALL">Call Transcript</option>
+                </select>
+
+                <!-- Risk Filter -->
+                <select id="historyRiskFilter">
+                    <option value="ALL">All Risk Levels</option>
+                    <option value="SAFE">Safe</option>
+                    <option value="SUSPICIOUS">Suspicious</option>
+                    <option value="HIGH_RISK">High Risk</option>
+                </select>
+
+                <!-- Scan History Records -->
+                <div id="scanHistoryList">
+                    <p>Loading scan history...</p>
+                </div>
+
+            </section>
+            <!-- ALERTS PAGE -->
+
+<section id="alertsPage" style="display: none;">
+
+    <h2>🔔 Security Alerts</h2>
+    <p>Stay informed about suspicious activities detected by ScamShield.</p>
+
+    <div class="alert-card">
+        <h3>🛡️ Security Notifications</h3>
+
+        <p>
+            Unread Alerts:
+            <strong id="unreadAlertCount">0</strong>
+        </p>
+
+        <div id="alertsList">
+            <p id="alertsMessage">
+                Loading security alerts...
+            </p>
+        </div>
+    </div>
+
+</section>
+
+<!-- MY PROFILE PAGE -->
+<section id="profilePage" style="display: none;">
+
+    <h2>👤 My Profile</h2>
+    <p>Manage your personal information and account security.</p>
+
+    <!-- Personal Information -->
+    <div class="profile-card">
+        <h3>Personal Information</h3>
+
+        <p><strong>User ID:</strong> <span id="profileUserId">Loading...</span></p>
+        <p><strong>Account ID:</strong> <span id="profileAccountId">Loading...</span></p>
+        <p><strong>Username:</strong> <span id="profileUsername">Loading...</span></p>
+        <p><strong>Email:</strong> <span id="profileEmail">Loading...</span></p>
+    </div>
+
+    <!-- Password Security -->
+    <div class="profile-card">
+        <h3>🔐 Password Security</h3>
+
+        <p><strong>Password:</strong> ••••••••••••</p>
+
+        <button type="button" id="showChangePassword">
+            Change Password
+        </button>
+
+        <button type="button" id="showForgotPassword">
+            Forgot Password?
+        </button>
+
+        <div id="changePasswordForm" style="display:none;">
+            <h4>Change Password</h4>
+
+            <input type="password" id="currentPassword"
+                   placeholder="Current Password">
+
+            <input type="password" id="newPassword"
+                   placeholder="New Password">
+
+            <input type="password" id="confirmPassword"
+                   placeholder="Confirm New Password">
+
+            <button type="button" id="changePasswordBtn">
+                Update Password
+            </button>
+
+            <p id="passwordMessage"></p>
+        </div>
+                <div id="forgotPasswordForm" style="display:none;">
+            <h4>Forgot Password</h4>
+
+            <input type="email" id="forgotEmail"
+                   placeholder="Registered Email">
+
+            <button type="button" id="sendResetOtpBtn">
+                Send OTP
+            </button>
+
+            <input type="text" id="resetOtp"
+                   placeholder="Enter 6-digit OTP"
+                   maxlength="6">
+
+            <input type="password" id="resetNewPassword"
+                   placeholder="New Password">
+
+            <input type="password" id="resetConfirmPassword"
+                   placeholder="Confirm New Password">
+
+            <button type="button" id="resetPasswordBtn">
+                Reset Password
+            </button>
+
+            <p id="forgotPasswordMessage"></p>
+        </div>
+    </div>
+
+    <!-- Login History -->
+    <div class="profile-card">
+        <h3>🕒 Login History</h3>
+
+        <div id="profileLoginHistory">
+            Loading login history...
+        </div>
+    </div>
+
+</section>
+            <footer>
+                © 2026 ScamShield | AI-Powered Digital Security
+            </footer>
+        
+
+
+        </main>
+    </div>
+
+    <script src="/frontend/js/app.js"></script>
+</body>
+</html>

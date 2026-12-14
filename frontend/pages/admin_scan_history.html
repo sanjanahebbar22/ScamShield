@@ -1,0 +1,658 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScamShield | Scan History</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f8f4f6;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(115deg, #86123c, #c73570);
+            color: white;
+            padding: 25px 30px;
+        }
+
+        .header h1 { margin-bottom: 8px; }
+        .header p { opacity: 0.9; }
+
+        .container { padding: 30px; }
+
+        .back-link {
+            display: inline-block;
+            color: #9e1748;
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: 22px;
+        }
+
+        .filters {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 15px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .filters input,
+        .filters select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            outline: none;
+        }
+
+        .filters input:focus,
+        .filters select:focus {
+            border-color: #b52b60;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            grid-column: 1 / -1;
+        }
+
+        button {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            background: #ccc !important;
+            cursor: not-allowed;
+        }
+
+        .search-btn,
+        .view-btn,
+        .pagination button {
+            background: #9e1748;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #eee;
+            color: #444;
+        }
+
+        .table-container {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            background: #f9e8ef;
+            color: #86123c;
+            padding: 14px;
+            text-align: left;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+
+        tr:hover { background: #fff9fb; }
+
+        .empty {
+            text-align: center;
+            color: #888;
+            padding: 25px;
+        }
+
+        .view-btn {
+            padding: 8px 13px;
+            white-space: nowrap;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .safe {
+            background: #d9f5e2;
+            color: #16723b;
+        }
+
+        .suspicious {
+            background: #fff0c2;
+            color: #936000;
+        }
+
+        .high-risk {
+            background: #ffe0e5;
+            color: #bd183e;
+        }
+
+        .pagination {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Details Modal */
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 750px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 25px;
+            border-radius: 14px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            color: #86123c;
+        }
+
+        .close-btn {
+            background: #f9e8ef;
+            color: #86123c;
+            font-size: 20px;
+            padding: 5px 12px;
+        }
+
+        .detail-group {
+            margin-bottom: 18px;
+        }
+
+        .detail-group h4 {
+            color: #86123c;
+            margin-bottom: 8px;
+        }
+
+        .detail-box {
+            background: #faf6f8;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 13px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .modal-footer {
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        .error-message {
+            color: #bd183e;
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media(max-width: 800px) {
+            .filters { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media(max-width: 500px) {
+            .filters { grid-template-columns: 1fr; }
+            .container { padding: 15px; }
+            .pagination { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <h1>🔍 Scan History Management</h1>
+    <p>View and investigate all ScamShield security scans</p>
+</header>
+
+<main class="container">
+
+    <a href="/admin-dashboard" class="back-link">
+        ← Back to Admin Dashboard
+    </a>
+
+    <section class="filters">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search Scan ID, User ID or content"
+        >
+
+        <select id="moduleFilter">
+            <option value="">All Modules</option>
+            <option value="SMS">SMS</option>
+            <option value="EMAIL">Email</option>
+            <option value="URL">URL</option>
+            <option value="PAYMENT">Payment</option>
+            <option value="CALL_TRANSCRIPT">Call Transcript</option>
+            <option value="QR_CODE">QR Code</option>
+        </select>
+
+        <select id="riskFilter">
+            <option value="">All Risk Levels</option>
+            <option value="SAFE">Safe</option>
+            <option value="SUSPICIOUS">Suspicious</option>
+            <option value="HIGH_RISK">High Risk</option>
+        </select>
+
+        <input type="date" id="dateFilter">
+
+        <div class="filter-actions">
+            <button class="search-btn" onclick="applyFilters()">
+                Search / Filter
+            </button>
+
+            <button class="reset-btn" onclick="resetFilters()">
+                Reset
+            </button>
+        </div>
+
+    </section>
+
+    <section class="table-container">
+
+        <div class="table-heading">
+            <h2>Complete Scan Records</h2>
+            <span id="recordCount">Loading records...</span>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Scan ID</th>
+                    <th>User ID</th>
+                    <th>Module</th>
+                    <th>Risk Score</th>
+                    <th>Classification</th>
+                    <th>Scan Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="scanTable">
+                <tr>
+                    <td colspan="7" class="empty">
+                        Loading scan records...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            <span id="pageInfo">Page 1</span>
+
+            <div>
+                <button id="prevBtn" onclick="changePage(-1)" disabled>
+                    Previous
+                </button>
+
+                <button id="nextBtn" onclick="changePage(1)" disabled>
+                    Next
+                </button>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- Scan Details Modal -->
+
+<div class="modal" id="detailsModal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Scan Details</h2>
+            <button class="close-btn" onclick="closeDetails()">×</button>
+        </div>
+
+        <div class="detail-group">
+            <h4>Scan Information</h4>
+            <div class="detail-box" id="scanInformation"></div>
+        </div>
+
+        <div class="detail-group">
+            <h4>Complete Scanned Content</h4>
+            <div class="detail-box" id="scannedContent"></div>
+        </div>
+
+        <div class="detail-group">
+            <h4>Risk Assessment Explanation</h4>
+            <div class="detail-box" id="riskExplanation"></div>
+        </div>
+
+        <div class="detail-group">
+            <h4>Detected Indicators</h4>
+            <div class="detail-box" id="detectedIndicators"></div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="reset-btn" onclick="closeDetails()">Close</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let currentPage = 1;
+    let totalPages = 1;
+    let scanRecords = [];
+
+    async function loadScanHistory() {
+
+        const table = document.getElementById("scanTable");
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty">
+                    Loading scan records...
+                </td>
+            </tr>
+        `;
+
+        const params = new URLSearchParams({
+            page: currentPage,
+            search: document.getElementById("searchInput").value.trim(),
+            module: document.getElementById("moduleFilter").value,
+            risk: document.getElementById("riskFilter").value,
+            date: document.getElementById("dateFilter").value
+        });
+
+        try {
+
+            const response = await fetch(
+                `/admin-scan-history-data?${params.toString()}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load scan history. Please check your admin login.");
+            }
+
+            const data = await response.json();
+
+            scanRecords = data.records || [];
+            totalPages = data.total_pages || 1;
+
+            document.getElementById("recordCount").textContent =
+                `Total Records: ${data.total_records}`;
+
+            document.getElementById("pageInfo").textContent =
+                `Page ${data.current_page} of ${totalPages}`;
+
+            document.getElementById("prevBtn").disabled =
+                currentPage <= 1;
+
+            document.getElementById("nextBtn").disabled =
+                currentPage >= totalPages;
+
+            displayScanRecords(scanRecords);
+
+        } catch (error) {
+
+            console.error("Scan History Error:", error);
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="7" class="error-message">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
+
+            document.getElementById("recordCount").textContent =
+                "Unable to load records";
+
+        }
+    }
+
+    function displayScanRecords(records) {
+
+        const table = document.getElementById("scanTable");
+
+        if (!records.length) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty">
+                        No scan records found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        table.innerHTML = "";
+
+        records.forEach(scan => {
+
+            const risk = String(
+                scan.risk_level || scan.classification || ""
+            ).toUpperCase();
+
+            let riskClass = "suspicious";
+
+            if (risk === "SAFE") {
+                riskClass = "safe";
+            } else if (risk === "HIGH_RISK") {
+                riskClass = "high-risk";
+            }
+
+            const row = document.createElement("tr");
+
+            const values = [
+                scan.scan_id,
+                scan.user_id,
+                scan.module_type,
+                scan.risk_score,
+                null,
+                formatDate(scan.scanned_at),
+                null
+            ];
+
+            values.forEach((value, index) => {
+
+                const cell = document.createElement("td");
+
+                if (index === 4) {
+
+                    const badge = document.createElement("span");
+                    badge.className = `risk-badge ${riskClass}`;
+                    badge.textContent = risk.replace("_", " ");
+
+                    cell.appendChild(badge);
+
+                } else if (index === 6) {
+
+                    const button = document.createElement("button");
+
+                    button.className = "view-btn";
+                    button.textContent = "View Details";
+
+                    button.addEventListener("click", () => {
+                        showDetails(scan);
+                    });
+
+                    cell.appendChild(button);
+
+                } else {
+
+                    cell.textContent =
+                        value === null || value === undefined ? "-" : value;
+
+                }
+
+                row.appendChild(cell);
+
+            });
+
+            table.appendChild(row);
+
+        });
+    }
+
+    function showDetails(scan) {
+
+        document.getElementById("scanInformation").textContent =
+            `Scan ID: ${scan.scan_id}
+User ID: ${scan.user_id}
+Module: ${scan.module_type}
+Risk Score: ${scan.risk_score}
+Classification: ${scan.classification}
+Risk Level: ${scan.risk_level || scan.classification}
+Scan Date: ${formatDate(scan.scanned_at)}
+Assessment Date: ${formatDate(scan.assessed_at)}
+Deleted by User: ${scan.is_deleted_by_user ? "Yes" : "No"}`;
+
+        document.getElementById("scannedContent").textContent =
+            scan.scanned_content || "No scanned content available.";
+
+        document.getElementById("riskExplanation").textContent =
+            scan.explanation || "No explanation available.";
+
+        let indicators = scan.detected_indicators;
+
+        try {
+            if (typeof indicators === "string") {
+                indicators = JSON.parse(indicators);
+            }
+
+            document.getElementById("detectedIndicators").textContent =
+                Array.isArray(indicators) && indicators.length
+                    ? indicators.join("\n")
+                    : "No warning indicators detected.";
+
+        } catch {
+            document.getElementById("detectedIndicators").textContent =
+                indicators || "No indicators available.";
+        }
+
+        document.getElementById("detailsModal").style.display = "flex";
+    }
+
+    function closeDetails() {
+        document.getElementById("detailsModal").style.display = "none";
+    }
+
+    function formatDate(dateValue) {
+
+        if (!dateValue) return "-";
+
+        const date = new Date(dateValue);
+
+        if (isNaN(date.getTime())) return dateValue;
+
+        return date.toLocaleString("en-IN");
+    }
+
+    function escapeHTML(value) {
+
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function applyFilters() {
+        currentPage = 1;
+        loadScanHistory();
+    }
+
+    function resetFilters() {
+
+        document.getElementById("searchInput").value = "";
+        document.getElementById("moduleFilter").value = "";
+        document.getElementById("riskFilter").value = "";
+        document.getElementById("dateFilter").value = "";
+
+        currentPage = 1;
+
+        loadScanHistory();
+    }
+
+    function changePage(direction) {
+
+        const newPage = currentPage + direction;
+
+        if (newPage < 1 || newPage > totalPages) return;
+
+        currentPage = newPage;
+
+        loadScanHistory();
+    }
+
+    document.getElementById("detailsModal").addEventListener("click", event => {
+        if (event.target.id === "detailsModal") {
+            closeDetails();
+        }
+    });
+
+    // Load records when the page opens
+    document.addEventListener("DOMContentLoaded", loadScanHistory);
+
+</script>
+
+</body>
+</html>

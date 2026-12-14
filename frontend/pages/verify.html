@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScamShield | Verify Account</title>
+    <link rel="stylesheet" href="/frontend/css/style.css">
+
+    <style>
+        .verify-wrapper {
+            min-height: 75vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .verify-card {
+            width: 100%;
+            max-width: 440px;
+            background: white;
+            padding: 38px;
+            border: 1px solid #dceaf7;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(30,80,130,.09);
+            text-align: center;
+        }
+
+        .verify-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .verify-card h2 {
+            color: #15558a;
+            margin-bottom: 10px;
+        }
+
+        .verify-card p {
+            color: #8293a7;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .verify-card input {
+            width: 100%;
+            margin-top: 25px;
+            padding: 16px;
+            border: 1px solid #d7e5f2;
+            border-radius: 9px;
+            text-align: center;
+            font-size: 25px;
+            letter-spacing: 9px;
+            outline: none;
+        }
+
+        .verify-card input:focus {
+            border-color: #398bd0;
+        }
+
+        .verify-button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 9px;
+            background: #2478b9;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .verify-button:hover {
+            background: #15558a;
+        }
+
+        #verifyMessage {
+            margin-top: 16px;
+        }
+
+        .verify-links {
+            margin-top: 20px;
+        }
+
+        .verify-links a {
+            color: #2478b9;
+            text-decoration: none;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="brand-header">
+    <div class="brand-icon">🛡️</div>
+    <div>
+        <h1>SCAMSHIELD</h1>
+        <p>AI-POWERED SCAM & PHISHING DETECTION SYSTEM</p>
+    </div>
+</header>
+
+<div class="verify-wrapper">
+    <div class="verify-card">
+
+        <div class="verify-icon">✉️</div>
+
+        <h2>Verify Your Account</h2>
+
+        <p>
+            Enter the six-digit verification code
+            displayed in your development server terminal.
+        </p>
+
+        <form id="verifyForm">
+
+            <input
+                type="text"
+                id="otp"
+                placeholder="000000"
+                maxlength="6"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                autocomplete="one-time-code"
+                required
+            >
+
+            <button type="submit" class="verify-button">
+                Verify Account
+            </button>
+
+        </form>
+
+        <p id="verifyMessage"></p>
+
+        <div class="verify-links">
+            <a href="/login-page">Back to Login</a>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.getElementById("verifyForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = sessionStorage.getItem("pendingEmail");
+    const otp = document.getElementById("otp").value.trim();
+    const message = document.getElementById("verifyMessage");
+
+    if (!email) {
+        message.style.color = "red";
+        message.textContent = "Registration email not found. Please register again.";
+        return;
+    }
+
+    if (!/^\d{6}$/.test(otp)) {
+        message.style.color = "red";
+        message.textContent = "Enter a valid six-digit OTP.";
+        return;
+    }
+
+    message.style.color = "#2478b9";
+    message.textContent = "Verifying your account...";
+
+    try {
+        const response = await fetch("/verify-otp", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email, otp })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            message.style.color = "green";
+            message.textContent = "Account verified successfully! Redirecting to login...";
+
+            sessionStorage.removeItem("pendingEmail");
+
+            setTimeout(() => {
+                window.location.href = "/login-page";
+            }, 1500);
+
+        } else {
+            message.style.color = "red";
+            message.textContent = result.error || "Verification failed.";
+        }
+
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent = "Unable to connect to ScamShield.";
+    }
+
+});
+</script>
+
+</body>
+</html>
