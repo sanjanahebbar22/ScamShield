@@ -4,6 +4,8 @@ import re
 from flask import request
 from pathlib import Path
 import secrets
+import smtplib
+from email.message import EmailMessage
 from datetime import datetime, timedelta
 
 from flask import Flask, jsonify, request, session, send_file
@@ -32,12 +34,45 @@ app = Flask(
     static_url_path="/frontend"
 )
 print("SCAMSHIELD APP FILE:", __file__)
-app.config["SECRET_KEY"] = os.getenv(
-    "SECRET_KEY", "development-only-change-this"
-)
+_secret_key = os.getenv("SECRET_KEY")
+if os.getenv("VERCEL") and not _secret_key:
+    raise RuntimeError("SECRET_KEY must be set in Vercel Environment Variables.")
+app.config["SECRET_KEY"] = _secret_key or "development-only-change-this"
+if os.getenv("VERCEL"):
+    app.config.update(
+        SESSION_COOKIE_SECURE=True,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+    )
 
 OTP_DEV_MODE = os.getenv("OTP_DEV_MODE", "True").lower() == "true"
 OTP_EXPIRY_MINUTES = int(os.getenv("OTP_EXPIRY_MINUTES", "5"))
+
+
+def send_otp_email(to_email, otp, purpose):
+    """Send a one-time code through the configured SMTP provider."""
+    host = os.getenv("SMTP_HOST")
+    username = os.getenv("SMTP_USERNAME")
+    password = os.getenv("SMTP_PASSWORD")
+    sender = os.getenv("SMTP_FROM", username)
+    port = int(os.getenv("SMTP_PORT", "587"))
+
+    if not all([host, username, password, sender]):
+        raise RuntimeError("SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD and SMTP_FROM must be configured.")
+
+    message = EmailMessage()
+    message["Subject"] = f"ScamShield {purpose} OTP"
+    message["From"] = sender
+    message["To"] = to_email
+    message.set_content(
+        f"Your ScamShield one-time password is: {otp}\n\n"
+        f"It expires in {OTP_EXPIRY_MINUTES} minutes. Do not share this code."
+    )
+
+    with smtplib.SMTP(host, port, timeout=15) as server:
+        server.starttls()
+        server.login(username, password)
+        server.send_message(message)
 
 
 # ----------------------------------
@@ -171,7 +206,7 @@ def register():
 
         connection.commit()
 
-        # Development mode: show OTP in terminal only
+        # Local development prints the code; production sends it by email.
         if OTP_DEV_MODE:
             print("\n========== SCAMSHIELD OTP ==========")
             print("Account ID:", account_id)
@@ -179,6 +214,17 @@ def register():
             print("OTP:", otp)
             print("Expires in:", OTP_EXPIRY_MINUTES, "minutes")
             print("====================================\n")
+        else:
+            try:
+                send_otp_email(email, otp, "Account verification")
+            except Exception:
+                app.logger.exception("Registration OTP email delivery failed")
+                # Remove the newly created, still-unverified account so the user
+                # can retry registration after email settings are corrected.
+                cursor.execute("DELETE FROM otp_verification WHERE user_id = %s", (user_id,))
+                cursor.execute("DELETE FROM users WHERE user_id = %s", (user_id,))
+                connection.commit()
+                return jsonify({"error": "Unable to send verification email. Please try again later."}), 503
 
         return jsonify({
             "message": "Registration successful. Verify your OTP.",
@@ -373,17 +419,23 @@ def forgot_password():
 
         connection.commit()
 
-        # Development/demo mode: OTP appears only in terminal
-        print("\n========== SCAMSHIELD PASSWORD RESET OTP ==========")
-        print("Account ID:", user["account_id"])
-        print("Email:", user["email"])
-        print("OTP:", otp)
-        print("Expires in: 5 minutes")
-        print("===================================================\n")
+        if OTP_DEV_MODE:
+            print("\n========== SCAMSHIELD PASSWORD RESET OTP ==========")
+            print("Account ID:", user["account_id"])
+            print("Email:", user["email"])
+            print("OTP:", otp)
+            print("Expires in: 5 minutes")
+            print("===================================================\n")
+            message = "OTP generated. Check the Flask terminal."
+        else:
+            try:
+                send_otp_email(user["email"], otp, "Password reset")
+            except Exception:
+                app.logger.exception("Password reset OTP email delivery failed")
+                return jsonify({"error": "Unable to send password reset email. Please try again later."}), 503
+            message = "OTP sent to your registered email address."
 
-        return jsonify({
-            "message": "OTP generated. Check the Flask terminal."
-        }), 200
+        return jsonify({"message": message}), 200
 
     except Exception:
         if connection:
